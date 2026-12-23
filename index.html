@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TinySteps - Toddler Worksheets</title>
+<style>
+  *{box-sizing:border-box;font-family:Arial,sans-serif}
+  body{margin:0;background:#FFF7ED;color:#222}
+  header{background:#FF6B6B;color:#fff;padding:20px;text-align:center}
+  header h1{margin:0;font-size:32px}
+  header p{margin:5px 0 0;opacity:.9}
+  .wrap{max-width:900px;margin:auto;padding:16px}
+  .filters{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+  select,button{padding:12px 14px;border-radius:12px;border:1px solid #ddd;font-size:16px}
+  button{background:#4ECDC4;border:none;font-weight:bold;cursor:pointer}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:600px){.grid{grid-template-columns:1fr}}
+  .card{background:#fff;border-radius:18px;padding:16px;box-shadow:0 4px 14px rgba(0,0,0,.08);cursor:pointer}
+  .card h3{margin:0 0 6px}
+  .card p{margin:0;color:#666;font-size:14px}
+  .badge{display:inline-block;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:bold;margin-bottom:8px;background:#FFE066}
+  #sheet{display:none;background:#fff;border-radius:18px;padding:22px;margin-top:16px}
+  .big{font-size:54px;text-align:center;letter-spacing:12px;margin:18px 0}
+  .trace{font-size:42px;text-align:center;letter-spacing:18px;color:#999;border:2px dashed #FF6B6B;padding:18px;border-radius:14px}
+  .row{display:flex;justify-content:space-around;font-size:48px;margin:16px 0;flex-wrap:wrap;gap:10px}
+  .box{width:90px;height:90px;border:3px solid #333;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:42px}
+  .circle{width:80px;height:80px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:36px;color:#fff;font-weight:bold}
+  .maze{font-size:28px;line-height:1.6;text-align:center;letter-spacing:6px}
+  @media print{header,.filters,.grid,.no-print{display:none!important} #sheet{display:block!important;box-shadow:none}}
+</style>
+</head>
+<body>
+<header><h1>🌈 TinySteps</h1><p>Colorful Printable Worksheets • Ages 2-6 • 28 Worksheets</p></header>
+<div class="wrap">
+  <div class="filters">
+    <select id="ageFilter">
+      <option value="all">All Ages</option>
+      <option value="2-3">Age 2-3</option>
+      <option value="3-4">Age 3-4</option>
+      <option value="4-5">Age 4-5</option>
+      <option value="5-6">Age 5-6</option>
+    </select>
+    <select id="catFilter">
+      <option value="all">All Categories</option>
+      <option value="Colors">Colors</option>
+      <option value="Numbers">Numbers</option>
+      <option value="Letters">Letters</option>
+      <option value="Shapes">Shapes</option>
+      <option value="Tracing">Tracing</option>
+      <option value="Animals">Animals</option>
+      <option value="Logic">Logic</option>
+    </select>
+  </div>
+  <div class="grid" id="list"></div>
+  <div id="sheet">
+    <div class="no-print" style="display:flex;justify-content:space-between">
+      <button onclick="back()">← Back</button>
+      <button onclick="window.print()">🖨️ Print / Save PDF</button>
+    </div>
+    <div id="sheetContent"></div>
+    <p style="text-align:center;color:#999">Made with TinySteps • Name: ___________  Date: ___________</p>
+  </div>
+</div>
+<script>
+const data=[
+ {age:"2-3",cat:"Colors",title:"Color the Balloons",emoji:"🎈",html:`<h2>🎈 Color the Balloons</h2><p>Color each balloon: Red, Yellow, Blue, Green</p><div class="row"><div style="font-size:80px">🎈</div><div style="font-size:80px">🎈</div><div style="font-size:80px">🎈</div><div style="font-size:80px">🎈</div></div><p>Red 🔴 Yellow 🟡 Blue 🔵 Green 🟢</p>`},
+ {age:"2-3",cat:"Tracing",title:"Trace the Lines",emoji:"✏️",html:`<h2>✏️ Trace the Lines</h2><p>Trace with finger or crayon</p><div class="trace">— — — — —</div><br><div class="trace">﹋ ﹋ ﹋ ﹋</div><br><div class="trace">| | | | |</div>`},
+ {age:"2-3",cat:"Animals",title:"Farm Animals - Circle the Cow",emoji:"🐄",html:`<h2>🐄 Farm Animals</h2><p>Circle the COW</p><div class="big">🐶 🐄 🐱 🐷</div><p>Which animal says Moo?</p>`},
+ {age:"2-3",cat:"Colors",title:"Color the Fruits",emoji:"🍓",html:`<h2>🍓 Color the Fruits</h2><p>Apple is RED. Banana is YELLOW. Grapes are PURPLE.</p><div class="big">🍎 🍌 🍇</div><p>Color: 🍎 Red, 🍌 Yellow, 🍇 Purple</p>`},
+ {age:"2-3",cat:"Shapes",title:"Big & Small",emoji:"🔵",html:`<h2>🔵 Big and Small</h2><p>Circle the BIG circle</p><div class="row"><div style="font-size:80px">🔵</div><div style="font-size:30px">🔵</div></div><p>Circle the SMALL star</p><div class="row"><div style="font-size:30px">⭐</div><div style="font-size:80px">⭐</div></div>`},
+ {age:"2-3",cat:"Animals",title:"Match Baby Animals",emoji:"🐥",html:`<h2>🐥 Match Mummy & Baby</h2><p>Draw line: Dog - Puppy, Cat - Kitten, Duck - Duckling</p><div class="row"><div>🐶</div><div>🐱</div><div>🦆</div></div><div class="row"><div>🐥</div><div>🐶</div><div>🐱</div></div>`},
+ {age:"3-4",cat:"Numbers",title:"Count the Apples",emoji:"🍎",html:`<h2>🍎 Count & Circle</h2><p>Count the apples. Circle the right number.</p><div class="big">🍎 🍎 🍎</div><div class="row"><div class="box">2</div><div class="box">3</div><div class="box">4</div></div>`},
+ {age:"3-4",cat:"Shapes",title:"Match the Shapes",emoji:"⭐",html:`<h2>⭐ Match the Shapes</h2><p>Draw a line to match same shape</p><div class="row"><div>🔺</div><div>⭐</div><div>🟢</div></div><div class="row"><div>🟢</div><div>🔺</div><div>⭐</div></div>`},
+ {age:"3-4",cat:"Tracing",title:"Trace Number 1-3",emoji:"1️⃣",html:`<h2>Trace Numbers 1 2 3</h2><div class="trace">1 1 1 1</div><br><div class="trace">2 2 2 2</div><br><div class="trace">3 3 3 3</div>`},
+ {age:"3-4",cat:"Letters",title:"Trace Letter B",emoji:"🅱️",html:`<h2>Trace B b</h2><div class="trace">B B B B &nbsp; b b b b</div><div class="big">B A B C B</div><p>Circle all B!</p>`},
+ {age:"3-4",cat:"Logic",title:"Odd One Out - Animals",emoji:"🦁",html:`<h2>🦁 Odd One Out</h2><p>Circle the one that is different</p><div class="big">🍎 🍎 🍌 🍎</div><div class="big">🐶 🐶 🐱 🐶</div><div class="big">🔴 🔴 🔵 🔴</div>`},
+ {age:"3-4",cat:"Colors",title:"Color by Number 1-3",emoji:"🎨",html:`<h2>🎨 Color by Number</h2><p>1 = Red, 2 = Blue, 3 = Yellow</p><div class="row"><div class="box">1</div><div class="box">2</div><div class="box">3</div><div class="box">1</div></div><p>Color each box with its color!</p>`},
+ {age:"3-4",cat:"Animals",title:"Where Do Animals Live?",emoji:"🏠",html:`<h2>🏠 Where Do They Live?</h2><p>Match: Fish - Water, Bird - Nest, Dog - House</p><div class="row"><div>🐟</div><div>🐦</div><div>🐶</div></div><div class="row"><div>🏠</div><div>🌊</div><div>🪹</div></div>`},
+ {age:"3-4",cat:"Numbers",title:"Count the Stars 1-5",emoji:"⭐",html:`<h2>⭐ Count the Stars</h2><p>How many stars? Write the number</p><div class="big">⭐⭐⭐⭐</div><p>Number: ___</p><div class="big">⭐⭐</div><p>Number: ___</p>`},
+ {age:"4-5",cat:"Letters",title:"Trace Letter A",emoji:"🔤",html:`<h2>🔤 Trace A a</h2><p>Trace A, then circle all A</p><div class="trace">A A A A &nbsp; a a a a</div><div class="big">A B A C A</div><p>Find all A!</p>`},
+ {age:"4-5",cat:"Numbers",title:"Count & Match 1-5",emoji:"🔢",html:`<h2>🔢 Count & Match</h2><p>Count stars and match to number</p><div class="row"><div>⭐⭐</div><div>⭐⭐⭐⭐</div><div>⭐</div></div><div class="row"><div class="box">1</div><div class="box">2</div><div class="box">4</div></div>`},
+ {age:"4-5",cat:"Logic",title:"Patterns - What Comes Next?",emoji:"🔁",html:`<h2>🔁 Pattern Time</h2><p>What comes next? Draw it.</p><div class="big">🍎 🍌 🍎 🍌 ?</div><div class="big">🔴 🔵 🔴 🔵 ?</div><div class="big">⭐ 🌙 ⭐ 🌙 ?</div>`},
+ {age:"4-5",cat:"Shapes",title:"Trace Shapes",emoji:"🟦",html:`<h2>🟦 Trace the Shapes</h2><p>Trace each shape</p><div class="row"><div style="font-size:70px">△</div><div style="font-size:70px">□</div><div style="font-size:70px">○</div><div style="font-size:70px">♡</div></div><p>Triangle, Square, Circle, Heart</p>`},
+ {age:"4-5",cat:"Letters",title:"First Letter - C A T",emoji:"🐱",html:`<h2>🐱 First Letter</h2><p>What letter does CAT start with?</p><div class="big">🐱 CAT</div><div class="row"><div class="box">C</div><div class="box">A</div><div class="box">T</div></div><p>🐶 DOG starts with? 🍎 APPLE starts with?</p>`},
+ {age:"4-5",cat:"Animals",title:"Animal Sounds",emoji:"🐮",html:`<h2>🐮 Animal Sounds</h2><p>Match animal to its sound</p><p>Cow says: Moo / Meow / Woof</p><p>Cat says: Moo / Meow / Roar</p><p>Lion says: Roar / Quack / Moo</p><p>Duck says: Quack / Moo / Meow</p>`},
+ {age:"4-5",cat:"Numbers",title:"Before & After",emoji:"🔢",html:`<h2>🔢 Before & After</h2><p>Fill the missing number</p><p>2, ___, 4 &nbsp; | &nbsp; 5, ___, 7</p><p>___, 2, 3 &nbsp; | &nbsp; 7, 8, ___</p><p>1, 2, ___ &nbsp; | &nbsp; ___, 9, 10</p>`},
+ {age:"5-6",cat:"Numbers",title:"Add with Pictures",emoji:"➕",html:`<h2>➕ Add with Pictures</h2><p>🍎🍎 + 🍎 = ? &nbsp; Draw your answer</p><div class="row"><div class="box">2</div><div class="box">3</div><div class="box">4</div></div><p>🐱🐱 + 🐱🐱 = ? &nbsp; Circle: 3 / 4 / 5</p>`},
+ {age:"5-6",cat:"Colors",title:"Color Patterns",emoji:"🌈",html:`<h2>🌈 What Comes Next?</h2><p>Look at pattern and color next one</p><div class="row"><div class="circle" style="background:red">R</div><div class="circle" style="background:blue">B</div><div class="circle" style="background:red">R</div><div class="circle" style="background:blue">B</div><div class="box">?</div></div>`},
+ {age:"5-6",cat:"Logic",title:"Easy Maze - Help Bee",emoji:"🐝",html:`<h2>🐝 Help the Bee!</h2><p>Help bee find the flower 🌸</p><div class="maze">🐝 ➡️ ⬜ ⬜ ⬜<br>⬜ ⬛ ⬜ ⬛ ⬜<br>⬜ ⬜ ⬜ ⬜ 🌸</div><p>Draw the path with crayon!</p>`},
+ {age:"5-6",cat:"Letters",title:"Simple Words - Read & Match",emoji:"📖",html:`<h2>📖 Read & Match</h2><p>Match word to picture</p><div class="row"><div>CAT</div><div>DOG</div><div>SUN</div></div><div class="row"><div>☀️</div><div>🐱</div><div>🐶</div></div>`},
+ {age:"5-6",cat:"Logic",title:"Opposites",emoji:"↔️",html:`<h2>↔️ Opposites</h2><p>Match opposites: Big - Small, Hot - Cold, Up - Down, Happy - Sad</p><div class="big">⬆️ ⬇️ 😊 😢</div><div class="big">🔥 🧊 🐘 🐭</div>`},
+ {age:"5-6",cat:"Numbers",title:"Count to 20",emoji:"2️⃣",html:`<h2>Count to 20</h2><p>Fill missing numbers</p><p>1, 2, 3, __, 5, __, 7, 8, __, 10</p><p>11, __, 13, 14, __, 16, __, 18, 19, __</p><p>Count the dots: 🔵🔵🔵🔵🔵🔵🔵🔵🔵🔵 = 10</p>`},
+ {age:"5-6",cat:"Tracing",title:"Write Your Name",emoji:"✍️",html:`<h2>✍️ Write Your Name</h2><p>Trace, then write by yourself</p><div class="trace">My name is __________</div><br><div style="border:2px solid #ddd;height:80px;border-radius:12px"></div><p>Write your name here ↑</p>`},
+];
+function render(){
+  const age=document.getElementById('ageFilter').value;
+  const cat=document.getElementById('catFilter').value;
+  const list=document.getElementById('list');
+  list.innerHTML='';
+  data.filter(d=>(age==='all'||d.age===age)&&(cat==='all'||d.cat===cat)).forEach((d)=>{
+    const div=document.createElement('div');
+    div.className='card';
+    div.innerHTML=`<span class="badge">Age ${d.age}</span><h3>${d.emoji} ${d.title}</h3><p>${d.cat} • Printable • Colorful</p>`;
+    div.onclick=()=>openSheet(d);
+    list.appendChild(div);
+  });
+}
+function openSheet(d){
+  document.getElementById('list').style.display='none';
+  document.getElementById('sheet').style.display='block';
+  document.getElementById('sheetContent').innerHTML=d.html;
+  window.scrollTo(0,0);
+}
+function back(){
+  document.getElementById('sheet').style.display='none';
+  document.getElementById('list').style.display='grid';
+}
+document.getElementById('ageFilter').onchange=render;
+document.getElementById('catFilter').onchange=render;
+render();
+</script>
+</body>
+</html>
